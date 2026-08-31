@@ -19,10 +19,26 @@
 <nav id="sidebar" class="sidebar">
   <h2>📊 Sistema Liliana Contreras</h2>
   <a href="index.html">🏠 Inicio</a>
-  <a href="registroventas.html" target="_blank">➕ Registro de Venta</a>
-  <a href="registromayoristas.html" target="_blank">➕ Registro de Venta Mayoristas</a>
-  <a href="tabla.html" target="_blank">📋 Tabla de Ventas</a>
-  <a href="tabla.html" target="_blank">📋 Tabla de Ventas Mayoristas</a>
+
+  <div class="dropdown">
+    <button class="dropdown-toggle" onclick="toggleDropdown(this)">
+      ➕ Registros <span class="dropdown-arrow">▾</span>
+    </button>
+    <div class="dropdown-menu">
+      <a href="registroventas.html" target="_blank">Registro de Venta</a>
+      <a href="registromayoristas.html" target="_blank">Registro de Venta Mayoristas</a>
+    </div>
+  </div>
+
+  <div class="dropdown">
+    <button class="dropdown-toggle" onclick="toggleDropdown(this)">
+      📋 Tablas <span class="dropdown-arrow">▾</span>
+    </button>
+    <div class="dropdown-menu">
+      <a href="tabla.html" target="_blank">Tabla de Ventas</a>
+      <a href="tabla.html" target="_blank">Tabla de Ventas Mayoristas</a>
+    </div>
+  </div>
 </nav>
 
 <!-- OVERLAY -->
@@ -39,6 +55,10 @@
 function toggleMenu() {
   document.getElementById("sidebar").classList.toggle("active");
   document.querySelector(".overlay").classList.toggle("active");
+}
+
+function toggleDropdown(btn) {
+  btn.parentElement.classList.toggle("open");
 }
 </script>
 

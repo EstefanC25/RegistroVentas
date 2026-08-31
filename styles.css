@@ -388,7 +388,64 @@ img {
 #tabla-productos td {
   color: #000000; /* gris oscuro */
 }
+/* ===== DESPLEGABLES DEL SIDEBAR ===== */
+.dropdown-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: none;
+  border: none;
+  color: #000000;
+  text-decoration: none;
+  margin: 14px 0 0;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: 0.2s;
+}
 
+.dropdown-toggle:hover {
+  background: #306ac7;
+  color: #fff;
+}
+
+.dropdown-arrow {
+  transition: transform 0.25s ease;
+  font-size: 12px;
+}
+
+.dropdown.open .dropdown-arrow {
+  transform: rotate(180deg);
+}
+
+.dropdown-menu {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.25s ease;
+}
+
+.dropdown.open .dropdown-menu {
+  max-height: 200px;
+}
+
+.dropdown-menu a {
+  display: block;
+  color: #000000;
+  text-decoration: none;
+  margin: 4px 0;
+  padding: 9px 10px 9px 26px;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.dropdown-menu a:hover {
+  background: #306ac7;
+  color: #fff;
+}
 
 
 
