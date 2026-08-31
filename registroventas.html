@@ -15,7 +15,7 @@
 
   <div class="sidebar">
     <h2>📊 Ventas</h2>
-    <a href="registroventas.html">➕ Nueva venta</a>
+    <a href="registroventas.html">➕ Registro de venta</a>
     <a href="tabla.html">📋 Ver ventas</a>
   </div>
 
@@ -73,7 +73,7 @@
       <option value="Tarjeta Debito">💳 Tarjeta Débito</option>
       <option value="Tarjeta Credito">💳 Tarjeta Crédito</option>
       <option value="Consignacion">🏧 Consignación</option>
-      <option value="Mixto">🔄 Pago Mixto</option>
+      <option value="Otro"> Otro</option>
     </select>
     <input type="number" id="inp-precio" placeholder="Precio">
   </div>
@@ -193,7 +193,7 @@ function guardar() {
         method: "POST",
         body: JSON.stringify(venta)
     })
-    .then(() => alert("✅ Venta guardada y enviada a Google Sheets"))
+    .then(() => alert("✅ Venta registrada y enviada a Base de datos"))
     .catch(() => alert("✅ Venta guardada localmente (sin conexión a Sheets)"));
 
     // 3️⃣ Limpiar campos
