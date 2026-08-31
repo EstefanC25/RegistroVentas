@@ -165,7 +165,7 @@ function calcularSaldo() {
 document.getElementById("inp-abono").addEventListener("input", calcularSaldo);
 
 // 👇 Reemplaza esta URL cuando tengas el Apps Script desplegado
-const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbyrxV-NtkXN6kDN83MfBasx9u6bMJ4QX1S0gCBHAwN3sXNjsVBufTtqVl1-HmbA6zE6/exec";
+const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzR0Z7Qn1X5XulAMgeT0jWsYchCM6LbvSjzaJ1hTD5zj6LV-36TanubO74QGa9lnFTW/exec";
 
 function guardar() {
     const factura = document.getElementById("inp-factura").value;
@@ -193,7 +193,7 @@ function guardar() {
         method: "POST",
         body: JSON.stringify(venta)
     })
-    .then(() => alert("✅ Venta registrada y enviada a Base de datos"))
+    .then(() => alert("✅ VENTA REGISTRADA"))
     .catch(() => alert("✅ Venta guardada localmente (sin conexión a Sheets)"));
 
     // 3️⃣ Limpiar campos
