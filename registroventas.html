@@ -1,217 +1,588 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Registro de Ventas</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Ventas</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Estilos propios de esta página: no dependen de styles.css -->
+<style>
+  :root {
+    --ink: #e7ebf3;
+    --ink-soft: #9aa7bf;
+    --line: #26324d;
+    --bg: #0d1322;
+    --surface: #151d31;
+    --field: #0f1627;
+    --sidebar: #090e1a;
+    --oak: #d49a58;
+    --blue: #6a95ff;
+    --blue-btn: #3f6df0;
+    --blue-btn-dark: #2f57cc;
+    --ok: #4ade80;
+    --warn: #f59e0b;
+    --danger: #f87171;
+    --sidebar-w: 264px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 0 var(--sidebar-w);
+    background: url('img/logo1.jpeg') center / min(80vmin, 760px) no-repeat;
+    filter: invert(1);
+    mix-blend-mode: screen;
+    opacity: .07;
+    pointer-events: none;
+    z-index: 0;
+  }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+  /* ---------- Menú lateral ---------- */
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0;
+    width: var(--sidebar-w);
+    background: var(--sidebar);
+    border-right: 1px solid var(--line);
+    padding: 24px 16px;
+    display: flex; flex-direction: column;
+    z-index: 1100;
+    transition: transform .3s ease;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px 22px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+  .brand img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background: #fff; }
+  .brand strong { display: block; font-size: 15px; font-weight: 700; line-height: 1.25; }
+  .brand span { font-size: 12px; color: var(--ink-soft); }
+  .nav-group { margin-bottom: 18px; }
+  .nav-title { font-size: 12px; font-weight: 600; color: var(--ink-soft); padding: 0 10px 6px; }
+  .nav-link {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px; border-radius: 8px;
+    font-size: 14px; font-weight: 500; color: #dbe4f5;
+    border-left: 3px solid transparent;
+  }
+  .nav-link svg { width: 18px; height: 18px; flex-shrink: 0; opacity: .85; }
+  .nav-link:hover { background: rgba(255,255,255,.07); }
+  .nav-link[aria-current="page"] { background: rgba(255,255,255,.1); border-left-color: var(--oak); color: #fff; }
+  .overlay { position: fixed; inset: 0; background: rgba(3,6,14,.7); display: none; z-index: 1000; }
+  .overlay.active { display: block; }
+
+  /* ---------- Estructura ---------- */
+  .main { position: relative; z-index: 1; margin-left: var(--sidebar-w); min-height: 100vh; }
+  .topbar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 40px;
+    background: rgba(21,29,49,.88);
+    border-bottom: 1px solid var(--line);
+  }
+  .menu-btn {
+    display: none; width: 42px; height: 42px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: var(--surface); color: var(--ink);
+    cursor: pointer; align-items: center; justify-content: center;
+  }
+  .menu-btn svg { width: 22px; height: 22px; }
+  .topbar-title { font-size: 15px; font-weight: 600; }
+  .page { padding: 32px 40px 60px; max-width: 1180px; }
+  .page h1 { margin: 0 0 4px; font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+  .lead { margin: 0 0 26px; color: var(--ink-soft); }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; align-items: start; }
+
+  /* ---------- Secciones ---------- */
+  .panel {
+    background: rgba(21,29,49,.9);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 22px;
+  }
+  .panel + .panel { margin-top: 18px; }
+  .panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .step {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--blue-btn); color: #fff;
+    display: grid; place-items: center;
+    font-size: 14px; font-weight: 700; flex-shrink: 0;
+  }
+  .panel-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+
+  .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .fields.two { grid-template-columns: repeat(2, 1fr); }
+  .fields.fila-producto { grid-template-columns: 110px 1fr 170px auto; align-items: end; }
+  .span-2 { grid-column: span 2; }
+  .span-all { grid-column: 1 / -1; }
+
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
+  input, select {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    background: var(--field);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font: inherit; font-size: 15px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input::placeholder { color: #5d6b87; }
+  input:hover, select:hover { border-color: #3a4b70; }
+  input:focus, select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(106,149,255,.22); }
+  input[readonly] { color: var(--oak); font-weight: 700; background: transparent; border-style: dashed; }
+  input.error, select.error { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(248,113,113,.18); }
+  input[type="date"] { color-scheme: dark; }
+  select option { background: var(--surface); }
+  input[type=number]::-webkit-inner-spin-button { opacity: .4; }
+
+  /* ---------- Botones ---------- */
+  button { font: inherit; cursor: pointer; }
+  .btn {
+    height: 46px; padding: 0 22px;
+    border: none; border-radius: 6px;
+    background: var(--blue-btn); color: #fff;
+    font-weight: 700; font-size: 15px;
+    transition: background .2s;
+  }
+  .btn:hover { background: var(--blue-btn-dark); }
+  .btn:active { transform: translateY(1px); }
+  .btn-add { width: 100%; }
+  .btn-save { width: 100%; height: 54px; font-size: 17px; background: var(--ok); color: #052e16; }
+  .btn-save:hover { background: #22c55e; }
+  .btn-del {
+    width: 34px; height: 34px; border-radius: 6px;
+    border: 1px solid var(--line); background: transparent; color: var(--danger);
+    font-size: 16px; line-height: 1;
+  }
+  .btn-del:hover { background: rgba(248,113,113,.12); border-color: var(--danger); }
+
+  /* ---------- Tabla de productos ---------- */
+  .table-wrap { overflow-x: auto; margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th {
+    background: #0b1222; color: var(--ink-soft);
+    font-size: 12px; font-weight: 600; text-align: left;
+    padding: 11px 14px; white-space: nowrap;
+  }
+  td { padding: 11px 14px; border-top: 1px solid var(--line); }
+  th.num, td.num { text-align: right; }
+  tbody tr:hover { background: rgba(255,255,255,.03); }
+  .empty td { text-align: center; color: var(--ink-soft); padding: 22px; }
+  tfoot td { font-weight: 800; background: #0b1222; font-size: 15px; }
+
+  /* ---------- Resumen ---------- */
+  .summary { position: sticky; top: 20px; border-top: 3px solid var(--oak); }
+  .summary h2 { margin: 0 0 16px; font-size: 17px; font-weight: 700; }
+  .sum-row { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--ink-soft); font-size: 14px; }
+  .sum-row b { color: var(--ink); font-weight: 700; font-size: 16px; }
+  .sum-total { padding: 18px 0 8px; }
+  .sum-total small { display: block; color: var(--ink-soft); font-size: 13px; font-weight: 600; }
+  .sum-total strong { font-size: 36px; font-weight: 800; letter-spacing: -.02em; }
+  .sum-saldo b { color: var(--warn); }
+  .sum-saldo.paid b { color: var(--ok); }
+  .summary .btn-save { margin-top: 20px; }
+  .hint { font-size: 12px; color: var(--ink-soft); margin: 12px 0 0; text-align: center; }
+
+  /* ---------- Aviso ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 28px;
+    transform: translate(-50%, 20px);
+    max-width: calc(100% - 32px);
+    padding: 14px 20px; border-radius: 8px;
+    background: #1b263f; border: 1px solid var(--line);
+    font-weight: 600; font-size: 15px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 2000;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.ok { border-color: var(--ok); }
+  .toast.warn { border-color: var(--warn); }
+
+  @media (max-width: 1060px) {
+    .layout { grid-template-columns: 1fr; }
+    .summary { position: static; }
+  }
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.active { transform: translateX(0); }
+    .main { margin-left: 0; }
+    body::before { inset: 0; }
+    .menu-btn { display: inline-flex; }
+    .topbar { padding: 14px 20px; }
+    .page { padding: 24px 16px 50px; }
+    .page h1 { font-size: 24px; }
+    .panel { padding: 16px; }
+  }
+  @media (max-width: 640px) {
+    .fields, .fields.two, .fields.fila-producto { grid-template-columns: 1fr; }
+    .span-2 { grid-column: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
 </head>
 <body>
 
-  
-
-<div class="layout">
-
-  <div class="sidebar">
-    <h2>📊 Ventas</h2>
-    <a href="registroventas.html">➕ Nueva venta</a>
-    <a href="tabla.html">📋 Ver ventas</a>
+<!-- MENÚ LATERAL -->
+<nav id="sidebar" class="sidebar" aria-label="Menú principal">
+  <div class="brand">
+    <img src="img/logo1.jpeg" alt="Logo" onerror="this.style.display='none'">
+    <div><strong>Liliana Contreras</strong><span>Sistema de ventas</span></div>
   </div>
+  <div class="nav-group">
+    <a class="nav-link" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Inicio
+    </a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-title">Registrar</div>
+    <a class="nav-link" href="registroventas.html" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Venta al detal
+    </a>
+    <a class="nav-link" href="registromayoristas.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Venta mayorista
+    </a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-title">Consultar</div>
+    <a class="nav-link" href="tabla.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Tabla de ventas
+    </a>
+  </div>
+</nav>
+<div class="overlay" id="overlay"></div>
 
-  <div class="content2">
+<div class="main">
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="sidebar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <span class="topbar-title">Registro de venta al detal</span>
+  </header>
 
-    <h1>Registrar Venta</h1>
+  <main class="page">
+    <h1>Registrar venta</h1>
+    <p class="lead">Completa los tres pasos y guarda. El total y el saldo se calculan solos.</p>
 
-<div class="card">
+    <div class="layout">
+      <div>
+        <!-- PASO 1 -->
+        <section class="panel">
+          <div class="panel-head"><span class="step">1</span><h2>Datos de la factura</h2></div>
+          <div class="fields">
+            <div>
+              <label for="inp-factura">N.º de factura</label>
+              <input type="text" id="inp-factura" placeholder="Ej: 1024" autocomplete="off">
+            </div>
+            <div>
+              <label for="inp-fecha">Fecha</label>
+              <input type="date" id="inp-fecha">
+            </div>
+            <div>
+              <label for="inp-cliente">Cliente</label>
+              <input type="text" id="inp-cliente" placeholder="Nombre del cliente" autocomplete="off">
+            </div>
+          </div>
+        </section>
 
-  <!-- Encabezado -->
-<div class="fila-encabezado">
-  <input type="text" id="inp-factura" placeholder="# Factura" aria-label="Número de Factura">
-  <input type="date" id="inp-fecha" aria-label="Fecha">
+        <!-- PASO 2 -->
+        <section class="panel">
+          <div class="panel-head"><span class="step">2</span><h2>Productos</h2></div>
+          <div class="fields fila-producto">
+            <div>
+              <label for="inp-cant">Cantidad</label>
+              <input type="number" id="inp-cant" placeholder="1" min="1" inputmode="numeric">
+            </div>
+            <div>
+              <label for="inp-articulo">Artículo</label>
+              <input type="text" id="inp-articulo" placeholder="Ej: Comedor 4 puestos" autocomplete="off">
+            </div>
+            <div>
+              <label for="inp-unitario">Valor unitario</label>
+              <input type="number" id="inp-unitario" placeholder="0" min="0" inputmode="numeric">
+            </div>
+            <button type="button" class="btn btn-add" onclick="agregarProducto()">Agregar</button>
+          </div>
+
+          <div class="table-wrap">
+            <table id="tabla-productos">
+              <thead>
+                <tr>
+                  <th>Cant.</th>
+                  <th>Artículo</th>
+                  <th class="num">Vr. unitario</th>
+                  <th class="num">Vr. total</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PASO 3 -->
+        <section class="panel">
+          <div class="panel-head"><span class="step">3</span><h2>Pago</h2></div>
+          <div class="fields">
+            <div class="span-all">
+              <label for="sel-metodoPago">Método de pago</label>
+              <select id="sel-metodoPago">
+                <option value="">Selecciona un método</option>
+                <option value="Efectivo">💵 Efectivo</option>
+                <option value="Transferencia">🏦 Transferencia</option>
+                <option value="Nequi">📱 Nequi</option>
+                <option value="Nequi Lili">📱 Nequi Lili</option>
+                <option value="Daviplata">📲 Daviplata</option>
+                <option value="Addi">📝 Addi</option>
+                <option value="Tarjeta Debito">💳 Tarjeta Débito</option>
+                <option value="Tarjeta Credito">💳 Tarjeta Crédito</option>
+                <option value="Consignacion">🏧 Consignación</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div>
+              <label for="inp-precio">Precio total</label>
+              <input type="number" id="inp-precio" placeholder="0" inputmode="numeric">
+            </div>
+            <div>
+              <label for="inp-abono">Abono</label>
+              <input type="number" id="inp-abono" placeholder="0" min="0" inputmode="numeric">
+            </div>
+            <div>
+              <label for="inp-saldo">Saldo pendiente</label>
+              <input type="number" id="inp-saldo" placeholder="0" readonly>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RESUMEN -->
+      <aside class="panel summary" aria-label="Resumen de la venta">
+        <h2>Resumen</h2>
+        <div class="sum-row"><span>Productos</span><b id="res-items">0</b></div>
+        <div class="sum-total"><small>Total a pagar</small><strong id="res-total">$0</strong></div>
+        <div class="sum-row"><span>Abono</span><b id="res-abono">$0</b></div>
+        <div class="sum-row sum-saldo" id="res-saldo-row"><span>Saldo pendiente</span><b id="res-saldo">$0</b></div>
+        <button type="button" class="btn btn-save" onclick="guardar()">Guardar venta</button>
+        <p class="hint">Se guarda en este equipo y se envía a Google Sheets.</p>
+      </aside>
+    </div>
+  </main>
 </div>
 
-  <!-- Cliente y producto -->
-  <div class="grid">
-    <input type="text" id="inp-cliente" placeholder="Cliente">
-
-  </div>
-
-  <!-- Tabla de productos -->
-  <table id="tabla-productos">
-    <thead>
-      <tr>
-        <th>CANT.</th>
-        <th>ARTÍCULO</th>
-        <th>VR. UNITARIO</th>
-        <th>VR. TOTAL</th>
-        <th>Acción</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-
-  <!-- Inputs para agregar producto -->
-  <div class="grid">
-    <input type="number" id="inp-cant" placeholder="Cantidad">
-    <input type="text" id="inp-articulo" placeholder="Artículo">
-    <input type="number" id="inp-unitario" placeholder="Valor Unitario">
-    <button onclick="agregarProducto()">➕ Agregar producto</button>
-  </div>
-
-  <!-- Método de pago y precio -->
-  <div class="fila-pago">
-     <label for="sel-metodoPago">Método de Pago</label>
-     <select id="sel-metodoPago">
-      <option value="">Método de Pago</option>
-      <option value="Efectivo">💵 Efectivo</option>
-      <option value="Transferencia">🏦 Transferencia</option>
-      <option value="Nequi">📱 Nequi</option>
-      <option value="Nequi Lili">📱 Nequi Lili</option>
-      <option value="Daviplata">📲 Daviplata</option>
-      <option value="Addi">📝 Addi</option>
-      <option value="Tarjeta Debito">💳 Tarjeta Débito</option>
-      <option value="Tarjeta Credito">💳 Tarjeta Crédito</option>
-      <option value="Consignacion">🏧 Consignación</option>
-      <option value="Mixto">🔄 Pago Mixto</option>
-    </select>
-    <input type="number" id="inp-precio" placeholder="Precio">
-  </div>
-
-  <!-- Abono y saldo -->
-  <div class="fila-pago">
-    <input type="number" id="inp-abono" placeholder="Abono">
-    <input type="number" id="inp-saldo" placeholder="Saldo Pendiente" readonly>
-  </div>
-
-  <!-- Botón guardar -->
-  <div>
-    <button onclick="guardar()">Guardar venta</button>
-  </div>
-
-</div>
-
-
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-
 let productos = [];
 
+const $ = id => document.getElementById(id);
+const moneda = n => '$' + (Number(n) || 0).toLocaleString('es-CO');
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoy = () => new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD en hora local
+
+/* ----- Aviso en pantalla ----- */
+let toastTimer;
+function aviso(msg, tipo) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (tipo || '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+function marcar(ids) {
+  ids.forEach(id => $(id).classList.add('error'));
+  const primero = $(ids[0]);
+  if (primero) primero.focus();
+}
+document.addEventListener('input', e => e.target.classList.remove('error'));
+
+/* ----- Productos ----- */
+function pintarVacio() {
+  const tbody = document.querySelector('#tabla-productos tbody');
+  if (productos.length === 0) {
+    tbody.innerHTML = '<tr class="empty"><td colspan="5">Aún no hay productos. Agrega el primero arriba.</td></tr>';
+  }
+}
+
 function agregarProducto() {
-    const cant = Number(document.getElementById("inp-cant").value) || 0;
-    const articulo = document.getElementById("inp-articulo").value;
-    const unitario = Number(document.getElementById("inp-unitario").value) || 0;
-    const total = cant * unitario;
+  const cant = Number($('inp-cant').value) || 0;
+  const articulo = $('inp-articulo').value.trim();
+  const unitario = Number($('inp-unitario').value) || 0;
+  const total = cant * unitario;
 
-    if (cant <= 0 || articulo === "" || unitario <= 0) {
-        alert("⚠️ Completa los datos del producto");
-        return;
-    }
+  if (cant <= 0 || articulo === '' || unitario <= 0) {
+    const faltan = [];
+    if (cant <= 0) faltan.push('inp-cant');
+    if (articulo === '') faltan.push('inp-articulo');
+    if (unitario <= 0) faltan.push('inp-unitario');
+    marcar(faltan);
+    aviso('Completa cantidad, artículo y valor unitario', 'warn');
+    return;
+  }
 
-    productos.push({cant, articulo, unitario, total});
+  productos.push({cant, articulo, unitario, total});
 
-    const tbody = document.querySelector("#tabla-productos tbody");
-    const fila = document.createElement("tr");
-    fila.innerHTML = `
-        <td>${cant}</td>
-        <td>${articulo}</td>
-        <td>${unitario}</td>
-        <td>${total}</td>
-        <td><button onclick="eliminarProducto(this)">❌</button></td>
-    `;
-    tbody.appendChild(fila);
+  const tbody = document.querySelector('#tabla-productos tbody');
+  const vacio = tbody.querySelector('.empty');
+  if (vacio) vacio.remove();
 
-    document.getElementById("inp-cant").value = "";
-    document.getElementById("inp-articulo").value = "";
-    document.getElementById("inp-unitario").value = "";
+  const fila = document.createElement('tr');
+  fila.innerHTML = `
+    <td>${cant}</td>
+    <td>${esc(articulo)}</td>
+    <td class="num">${moneda(unitario)}</td>
+    <td class="num">${moneda(total)}</td>
+    <td><button type="button" class="btn-del" aria-label="Quitar producto" onclick="eliminarProducto(this)">✕</button></td>
+  `;
+  tbody.appendChild(fila);
 
-    calcularTotales();
+  $('inp-cant').value = '';
+  $('inp-articulo').value = '';
+  $('inp-unitario').value = '';
+  $('inp-cant').focus();
+
+  calcularTotales();
 }
 
 function eliminarProducto(btn) {
-    const fila = btn.parentNode.parentNode;
-    const index = fila.rowIndex - 1;
-    productos.splice(index, 1);
-    fila.remove();
-    calcularTotales();
+  const fila = btn.closest('tr');
+  const index = [...fila.parentNode.children].indexOf(fila);
+  productos.splice(index, 1);
+  fila.remove();
+  pintarVacio();
+  calcularTotales();
 }
 
 function calcularTotales() {
-    let totalFactura = productos.reduce((acc, p) => acc + p.total, 0);
+  const totalFactura = productos.reduce((acc, p) => acc + p.total, 0);
 
-    let tfoot = document.querySelector("#tabla-productos tfoot");
+  let tfoot = document.querySelector('#tabla-productos tfoot');
+  if (productos.length === 0) {
+    if (tfoot) tfoot.remove();
+  } else {
     if (!tfoot) {
-        tfoot = document.createElement("tfoot");
-        document.querySelector("#tabla-productos").appendChild(tfoot);
+      tfoot = document.createElement('tfoot');
+      $('tabla-productos').appendChild(tfoot);
     }
     tfoot.innerHTML = `
-        <tr>
-            <td colspan="3"><strong>TOTAL FACTURA</strong></td>
-            <td>${totalFactura}</td>
-            <td></td>
-        </tr>
-    `;
+      <tr>
+        <td colspan="3">TOTAL FACTURA</td>
+        <td class="num">${moneda(totalFactura)}</td>
+        <td></td>
+      </tr>`;
+  }
 
-    document.getElementById("inp-precio").value = totalFactura;
-    calcularSaldo();
+  $('inp-precio').value = totalFactura || '';
+  calcularSaldo();
 }
 
 function calcularSaldo() {
-    let precio = Number(document.getElementById("inp-precio").value) || 0;
-    let abono = Number(document.getElementById("inp-abono").value) || 0;
-    document.getElementById("inp-saldo").value = precio - abono;
+  const precio = Number($('inp-precio').value) || 0;
+  const abono = Number($('inp-abono').value) || 0;
+  const saldo = precio - abono;
+  $('inp-saldo').value = saldo;
+
+  $('res-items').textContent = productos.length;
+  $('res-total').textContent = moneda(precio);
+  $('res-abono').textContent = moneda(abono);
+  $('res-saldo').textContent = moneda(saldo);
+  $('res-saldo-row').classList.toggle('paid', precio > 0 && saldo <= 0);
 }
 
-document.getElementById("inp-abono").addEventListener("input", calcularSaldo);
+$('inp-abono').addEventListener('input', calcularSaldo);
+$('inp-precio').addEventListener('input', calcularSaldo);
 
+// Enter en los campos del producto = agregar
+['inp-cant', 'inp-articulo', 'inp-unitario'].forEach(id =>
+  $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); agregarProducto(); } })
+);
+
+/* ----- Guardar ----- */
 // 👇 Reemplaza esta URL cuando tengas el Apps Script desplegado
 const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbyrxV-NtkXN6kDN83MfBasx9u6bMJ4QX1S0gCBHAwN3sXNjsVBufTtqVl1-HmbA6zE6/exec";
 
 function guardar() {
-    const factura = document.getElementById("inp-factura").value;
-    const cliente  = document.getElementById("inp-cliente").value;
-    const metodo   = document.getElementById("sel-metodoPago").value;
-    const fecha    = document.getElementById("inp-fecha").value;
-    const precio   = document.getElementById("inp-precio").value;
-    const abono    = document.getElementById("inp-abono").value;
-    const saldo    = document.getElementById("inp-saldo").value;
+  const factura = $('inp-factura').value;
+  const cliente = $('inp-cliente').value;
+  const metodo  = $('sel-metodoPago').value;
+  const fecha   = $('inp-fecha').value;
+  const precio  = $('inp-precio').value;
+  const abono   = $('inp-abono').value;
+  const saldo   = $('inp-saldo').value;
 
-    if (!factura || !cliente || !fecha || productos.length === 0) {
-        alert("⚠️ Completa todos los campos y agrega al menos un producto");
-        return;
-    }
+  const faltan = [];
+  if (!factura) faltan.push('inp-factura');
+  if (!fecha) faltan.push('inp-fecha');
+  if (!cliente) faltan.push('inp-cliente');
+  if (faltan.length) {
+    marcar(faltan);
+    aviso('Completa los datos de la factura', 'warn');
+    return;
+  }
+  if (productos.length === 0) {
+    marcar(['inp-articulo']);
+    aviso('Agrega al menos un producto', 'warn');
+    return;
+  }
 
-    const venta = { factura, cliente, productos, metodo, fecha, precio, abono, saldo };
+  const venta = { factura, cliente, productos, metodo, fecha, precio, abono, saldo };
 
-    // 1️⃣ Guardar en localStorage
-    let ventas = JSON.parse(localStorage.getItem("ventas")) || [];
-    ventas.push(venta);
-    localStorage.setItem("ventas", JSON.stringify(ventas));
+  // 1️⃣ Guardar en localStorage
+  let ventas = JSON.parse(localStorage.getItem('ventas')) || [];
+  ventas.push(venta);
+  localStorage.setItem('ventas', JSON.stringify(ventas));
 
-    // 2️⃣ Enviar a Google Sheets
-    fetch(URL_SCRIPT, {
-        method: "POST",
-        body: JSON.stringify(venta)
-    })
-    .then(() => alert("✅ Venta guardada y enviada a Google Sheets"))
-    .catch(() => alert("✅ Venta guardada localmente (sin conexión a Sheets)"));
+  // 2️⃣ Enviar a Google Sheets
+  fetch(URL_SCRIPT, {
+    method: 'POST',
+    body: JSON.stringify(venta)
+  })
+  .then(() => aviso('Venta registrada y enviada a la base de datos', 'ok'))
+  .catch(() => aviso('Venta guardada localmente (sin conexión a Sheets)', 'warn'));
 
-    // 3️⃣ Limpiar campos
-document.getElementById("inp-factura").value = "";
-document.getElementById("inp-fecha").value = "";
-document.getElementById("inp-cliente").value = "";
-document.getElementById("sel-metodoPago").value = "";
-document.getElementById("inp-precio").value = "";
-document.getElementById("inp-abono").value = "";
-document.getElementById("inp-saldo").value = "";
+  // 3️⃣ Limpiar campos
+  $('inp-factura').value = '';
+  $('inp-fecha').value = hoy();
+  $('inp-cliente').value = '';
+  $('sel-metodoPago').value = '';
+  $('inp-precio').value = '';
+  $('inp-abono').value = '';
+  $('inp-saldo').value = '';
 
-// Limpiar tabla de productos
-productos = [];
-document.querySelector("#tabla-productos tbody").innerHTML = "";
-const tfoot = document.querySelector("#tabla-productos tfoot");
-if (tfoot) tfoot.remove();
+  productos = [];
+  document.querySelector('#tabla-productos tbody').innerHTML = '';
+  pintarVacio();
+  calcularTotales();
+  $('inp-factura').focus();
 }
 
+/* ----- Menú móvil ----- */
+const sidebar = $('sidebar'), overlay = $('overlay'), menuBtn = $('menuBtn');
+function toggleMenu(cerrar) {
+  const abrir = cerrar ? false : !sidebar.classList.contains('active');
+  sidebar.classList.toggle('active', abrir);
+  overlay.classList.toggle('active', abrir);
+  menuBtn.setAttribute('aria-expanded', String(abrir));
+}
+menuBtn.addEventListener('click', () => toggleMenu());
+overlay.addEventListener('click', () => toggleMenu(true));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleMenu(true); });
+
+/* ----- Inicio ----- */
+$('inp-fecha').value = hoy();
+pintarVacio();
+calcularSaldo();
 </script>
 
 </body>
